@@ -821,7 +821,7 @@ function portalRender(){if(pfAct){cam2.position.x+=(Math.random()-.5)*.04;cam2.p
   return}
  R.render(onWing?sc:sc2,onWing?cam:cam2)}
 function setExit(o){exitOpen=o;exT=o?1:0;exAmt=exT;doorAnim()}
-function exOK(){return st.gnd?(st.sp<=3&&onRw(P.position.x,P.position.z)):((st.ap||fireOn)&&P.position.y>60)}
+function exOK(){return st.gnd?(st.sp<=3&&onRw(P.position.x,P.position.z)):((st.ap||fireOn||X_rideNow())&&P.position.y>60)}
 function onGround(){return st.gnd&&st.sp<2&&onRw(P.position.x,P.position.z)}
 function openExit(){exT=1;exitOpen=true;toast(st.gnd?'عم ينفتح الباب...':'عم ينفتح الباب بالجو — الهوا قوي!')}
 function closeExit(){exT=0;exitOpen=false;toast('عم ينسكّر الباب')}
@@ -1202,7 +1202,7 @@ function X_mpTick(dt,now,live){X_mpB.style.display=state==='menu'?'block':'none'
 var X_gst=false,X_rideOn=true,X_ri=false,X_rp=new T.Vector3(),X_rv=new T.Vector3(),X_rideHint=0;
 var X_rideB=X_el('position:fixed;left:10px;top:96px;z-index:1000;background:#2f8a52;color:#fff;font:800 14px Cairo,Tahoma,sans-serif;border-radius:999px;padding:7px 13px;direction:rtl;display:none;cursor:pointer','');
 X_rideB.addEventListener('click',function(){X_rideOn=!X_rideOn;toast(X_rideOn?'🪑 رجعت تركب مع صديقك':'✈️ صرت تطير بطيارتك لحالك',2500)});
-function X_rideNow(){var n=performance.now();return !!(X_gst&&X_rideOn&&X_conn&&X_conn.open&&X_fT.has&&X_fT.t2&&n-X_fT.t<2500&&(X_fT.s==='fly'||X_fT.s==='cabin')&&!onWing&&(state==='fly'||state==='cabin'))}
+function X_rideNow(){var n=performance.now();return !!(X_gst&&X_rideOn&&X_conn&&X_conn.open&&X_fT.has&&X_fT.t2&&n-X_fT.t<2500&&(X_fT.s==='fly'||X_fT.s==='cabin')&&(state==='fly'||state==='cabin'))}
 function X_rideUI(){var on=X_gst&&X_conn&&X_conn.open&&!onWing&&(state==='fly'||state==='cabin');X_rideB.style.display=on?'block':'none';if(on){var t=X_rideOn?'🪑 راكب مع صديقك (اضغط لتطير لحالك)':'✈️ طيارتك لحالك (اضغط لتركب مع صديقك)';if(X_rideB.textContent!==t)X_rideB.textContent=t;X_rideB.style.background=X_rideOn?'#2f8a52':'#b86a12'}}
 function X_rideStep(dt){var now=performance.now(),k=Math.min(1,dt*10),tt=X_fT.t2;
  st.sp=tt[0];st.thr=tt[1];st.pitch=tt[2];st.yaw=tt[3];st.roll=tt[4];st.gnd=!!tt[5];st.gear=!!tt[6];st.fuel=tt[7];st.ap=false;
@@ -1282,13 +1282,13 @@ function mkFR(pre){if(FR.R&&FR.R.g.parent)FR.R.g.parent.remove(FR.R.g);FR.R=Huma
 function AVrecv(w){if(!w){FR.w=null;FR.on=0;return}FR.w=w;FR.t=performance.now();if(!FR.R||FR.pre!==(w[8]||0)){mkFR(w[8]||0);FR.on=0}
  if(!FR.on){FR.on=1;FR.R.g.position.set(w[0],w[1]+w[5],w[2]);FR.R.by=w[3]}}
 function AVfr(dt,now){var R=FR.R;if(!R)return;var w=FR.w,ok=w&&now-FR.t<2500;R.g.visible=!!ok;if(!ok){FR.on=0;return}
- var FS=w[9]?sc2:sc;if(R.g.parent!==FS)FS.add(R.g);var k=Math.min(1,dt*10),g=R.g,d=w[3]-R.by;g.position.x+=(w[0]-g.position.x)*k;g.position.z+=(w[2]-g.position.z)*k;g.position.y+=(w[1]+w[5]-g.position.y)*k;d=Math.atan2(Math.sin(d),Math.cos(d));R.by+=d*k;g.rotation.y=R.by;
+ var shr=!w[9]&&!st.gnd&&(X_gst?X_rideNow():X_fT.r),FS=w[9]?sc2:(shr?P:sc);if(R.g.parent!==FS)FS.add(R.g);var k=Math.min(1,dt*10),g=R.g,d=w[3]-R.by;g.position.x+=(w[0]-g.position.x)*k;g.position.z+=(w[2]-g.position.z)*k;g.position.y+=(w[1]+w[5]-g.position.y)*k;d=Math.atan2(Math.sin(d),Math.cos(d));R.by+=d*k;g.rotation.y=R.by;
  pose(R,{sp:w[4],air:w[5]>.04?Math.min(1,w[5]/.4):0,sit:w[6],lookP:w[7],lookY:0,turn:0,t:now/1000},dt)}
 function AVpre(){var now=performance.now(),dt=Math.min((now-_avT)/1000,.05)||.016;_avT=now;AVfr(dt,now);
  var on=state==='cabin'&&!busRide&&!busy&&!falling,mo=onWing?0:1;AVui.style.display=on?'flex':'none';
  if(!AVb.textContent.startsWith('⚠'))AVb.textContent='avatar v4 · '+(on?(mo?'بالمقصورة · ':'برا · ')+(AV.tp?'الشخصية ظاهرة 👤':'منظور العين'):'مش ماشي');
  if(!on){avM.g.visible=false;AV.net=0;AV.jy=AV.vy=0;AV.sit=AV.sitA=0;_pp=null;return}
- var C=mo?cam2:cam,SC=mo?sc2:sc;if(avM.g.parent!==SC)SC.add(avM.g);
+ var C=mo?cam2:cam,SC=mo?sc2:(!st.gnd?P:sc);if(avM.g.parent!==SC)SC.add(avM.g);
  AV.run=(keys.ShiftLeft||keys.ShiftRight||AV.rt)?1:0;if(keys.Space)AVjump();
  if(AV.vy||AV.jy){AV.vy-=11*dt;AV.jy=Math.max(0,AV.jy+AV.vy*dt);if(!AV.jy&&AV.vy<0)AV.vy=0}
  AV.sitA+=((AV.sit?1:0)-AV.sitA)*Math.min(1,dt*7);
