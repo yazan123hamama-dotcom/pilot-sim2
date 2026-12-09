@@ -1191,12 +1191,12 @@ function X_mpTxt(){return X_conn&&X_conn.open?' · 👥 متصل':(X_code?' · �
 function X_mpUI(msg){var b='display:block;width:100%;margin:6px 0;padding:10px;font:inherit;border-radius:12px;border:0;';X_mpP.innerHTML='<div style="font-size:19px;margin-bottom:8px">👥 لعب مع صديق</div>'+(msg?'<div style="margin-bottom:8px;color:#7dffa8;font-size:18px">'+msg+'</div>':'')+'<button data-a="host" style="'+b+'background:#ffb322;color:#0e2238">🆕 أنشئ غرفة</button><input id="xcode" placeholder="كود الغرفة" maxlength="5" style="'+b+'text-align:center;background:#fff;color:#000;text-transform:uppercase;box-sizing:border-box"><button data-a="join" style="'+b+'background:#2f8a52;color:#fff">➡️ ادخل الغرفة</button><button data-a="x" style="'+b+'background:#334;color:#fff">إغلاق</button>'}
 function X_load(cb){if(window.Peer)return cb();var sc3=document.createElement('script');sc3.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';sc3.onload=cb;sc3.onerror=function(){X_mpUI('ما قدرت أتصل بالخدمة، تأكد من النت')};document.head.appendChild(sc3)}
 function X_mkF(){if(X_G)return;X_G=new T.Group();var j=jet.clone(true);j.visible=true;X_G.add(j);var c=document.createElement('canvas');c.width=256;c.height=64;var g=c.getContext('2d');g.fillStyle='rgba(10,24,40,.8)';g.fillRect(0,0,256,64);g.fillStyle='#7dffa8';g.font='800 36px Cairo,Tahoma,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('✈️ صديقك',128,34);var sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),fog:false,transparent:true,depthTest:false}));sp.scale.set(90,22,1);sp.position.set(0,22,0);X_G.add(sp);X_G.visible=false;sc.add(X_G)}
-function X_setConn(c){X_conn=c;c.on('open',function(){X_mkF();toast('👥 صديقك دخل! ✈️',3000);X_mpUI('✅ تم الاتصال! اضغط ابدأ');});c.on('data',function(d){if(d)try{AVrecv(d.w)}catch(e){}if(d&&d.p){X_fT.p.set(d.p[0],d.p[1],d.p[2]);X_fT.q.set(d.q[0],d.q[1],d.q[2],d.q[3]);X_fT.t=performance.now();X_fT.s=d.s;X_fT.t2=(d.t&&d.t.length>7)?d.t:null;if(!!d.r!==!!X_fT.r&&!X_gst)toast(d.r?'🪑 صديقك ركب معك بالطيارة!':'صديقك نزل من طيارتك',2500);X_fT.r=d.r?1:0;if(!X_fT.has){X_fT.has=true;X_G.position.copy(X_fT.p);X_G.quaternion.copy(X_fT.q)}}});c.on('close',function(){toast('صديقك طلع من اللعبة',3000);X_fT.has=false;if(X_G)X_G.visible=false;X_conn=null})}
+function X_setConn(c){X_conn=c;c.on('open',function(){X_mkF();toast('👥 صديقك دخل! ✈️',3000);X_mpUI('✅ تم الاتصال! اضغط ابدأ');});c.on('data',function(d){if(d&&d.z)try{X_zRecv(d.z)}catch(e){}if(d)try{AVrecv(d.w)}catch(e){}if(d&&d.p){X_fT.p.set(d.p[0],d.p[1],d.p[2]);X_fT.q.set(d.q[0],d.q[1],d.q[2],d.q[3]);X_fT.t=performance.now();X_fT.s=d.s;X_fT.t2=(d.t&&d.t.length>7)?d.t:null;if(!!d.r!==!!X_fT.r&&!X_gst)toast(d.r?'🪑 صديقك ركب معك بالطيارة!':'صديقك نزل من طيارتك',2500);X_fT.r=d.r?1:0;if(!X_fT.has){X_fT.has=true;X_G.position.copy(X_fT.p);X_G.quaternion.copy(X_fT.q)}}});c.on('close',function(){toast('صديقك طلع من اللعبة',3000);X_fT.has=false;if(X_G)X_G.visible=false;X_conn=null})}
 function X_host(){X_load(function(){var ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',code='';for(var i=0;i<5;i++)code+=ch[Math.floor(Math.random()*ch.length)];if(X_peer)try{X_peer.destroy()}catch(e){}X_gst=false;X_peer=new Peer('pilotsim-'+code);X_peer.on('open',function(){X_code=code;X_mpUI('كودك: <b style="font-size:26px;letter-spacing:3px">'+code+'</b><br><span style="font-size:14px">ابعته لصديقك، وانتظره يدخل</span>')});X_peer.on('connection',X_setConn);X_peer.on('error',function(e){X_mpUI(e.type==='unavailable-id'?'جرّب مرة ثانية':'صار خطأ بالاتصال، جرّب مرة ثانية')})})}
 function X_join(){var code=(document.getElementById('xcode').value||'').trim().toUpperCase();if(code.length<3){X_mpUI('اكتب الكود أول');return}X_load(function(){if(X_peer)try{X_peer.destroy()}catch(e){}X_gst=true;X_peer=new Peer();X_peer.on('open',function(){X_mpUI('عم أتصل...');X_setConn(X_peer.connect('pilotsim-'+code,{reliable:false}))});X_peer.on('error',function(e){X_mpUI('ما لقيت الغرفة، تأكد من الكود')})})}
 X_mpB.addEventListener('click',function(){X_mpUI('');X_mpP.style.display='block'});
 X_mpP.addEventListener('click',function(e){var a=e.target.getAttribute&&e.target.getAttribute('data-a');if(a==='x')X_mpP.style.display='none';else if(a==='host')X_host();else if(a==='join')X_join()});
-function X_mpTick(dt,now,live){X_mpB.style.display=state==='menu'?'block':'none';if(state!=='menu')X_mpP.style.display='none';if(X_conn&&X_conn.open&&live&&now-X_snd>100){X_snd=now;X_conn.send({p:[P.position.x,P.position.y,P.position.z],q:[P.quaternion.x,P.quaternion.y,P.quaternion.z,P.quaternion.w],w:(state==='cabin'?AV.net:0)||null,s:state,t:[st.sp,st.thr,st.pitch,st.yaw,st.roll,st.gnd?1:0,st.gear?1:0,st.fuel],r:X_rideNow()?1:0})}if(X_G&&X_fT.has){var k=Math.min(1,dt*8);X_G.position.lerp(X_fT.p,k);X_G.quaternion.slerp(X_fT.q,k);X_G.visible=live&&now-X_fT.t<4000&&!X_fT.r&&!X_rideNow()}}
+function X_mpTick(dt,now,live){X_mpB.style.display=state==='menu'?'block':'none';if(state!=='menu')X_mpP.style.display='none';if(X_conn&&X_conn.open&&live&&now-X_snd>100){X_snd=now;X_conn.send({p:[P.position.x,P.position.y,P.position.z],q:[P.quaternion.x,P.quaternion.y,P.quaternion.z,P.quaternion.w],w:(state==='cabin'?AV.net:0)||null,s:state,t:[st.sp,st.thr,st.pitch,st.yaw,st.roll,st.gnd?1:0,st.gear?1:0,st.fuel],r:X_rideNow()?1:0,z:X_zPack()})}if(X_G&&X_fT.has){var k=Math.min(1,dt*8);X_G.position.lerp(X_fT.p,k);X_G.quaternion.slerp(X_fT.q,k);X_G.visible=live&&now-X_fT.t<4000&&!X_fT.r&&!X_rideNow()}}
 
 /* ===== MOD: shared plane — the friend who joins rides in the host's plane and flies with him ===== */
 var X_gst=false,X_rideOn=true,X_ri=false,X_rp=new T.Vector3(),X_rv=new T.Vector3(),X_rideHint=0;
@@ -1305,6 +1305,33 @@ function AVpre(){var now=performance.now(),dt=Math.min((now-_avT)/1000,.05)||.01
 var PN8=['الراكب سالم','الراكبة نور','الراكب خالد','الراكبة ريم','الراكب فادي','الراكبة هالة','الراكب ماهر','الراكبة دينا'];
 (window.PS8x||[]).forEach(function(p,i){var g=new T.Group();g.position.set(p[0],0,p[1]-.06);sc2.add(g);var cv=document.createElement('canvas');cv.width=256;cv.height=88;var sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(cv),transparent:true}));sp.scale.set(.95,.33,1);sp.position.set(0,-EYE+1.6,0);g.add(sp);var c={n:PN8[i%8],x:p[0],z:p[1]-.06,v:.6+Math.random()*.3,dead:false,cd:0,g:g,cx:cv.getContext('2d'),tx:sp.material.map,dk:-9,p:1};X_crew.push(c);X_spr(c)});
 var _prA=portalRender;portalRender=function(){try{AVpre()}catch(e){if(!AV.err){AV.err=1;toast('⚠ avatar: '+e.message,8000)}}return _prA.apply(this,arguments)};
+
+/* ===== MOD: fire / power / crew hunger shared with the friend who rides in the same plane ===== */
+var X_zf={v:0,k:''},X_zp={v:0,k:''},X_fed=[],X_fedSeen=[],X_fedAt=[],X_wasSh=false;
+X_crew.forEach(function(c,i){X_fed[i]=0});
+function X_sh(){var n=performance.now();return !!(X_conn&&X_conn.open&&X_fT.has&&n-X_fT.t<2500&&(X_gst?X_rideNow():X_fT.r))}
+function X_fk(){return (fireOn?1:0)+':'+Math.round(fireInt*100)}
+function X_pk2(){return (pfAct?1:0)+':'+(pwrOn?1:0)}
+function X_zTick(){var sh=X_sh(),k;if(sh&&!X_wasSh){X_zf.v=0;X_zp.v=0}X_wasSh=sh;
+ k=X_fk();if(k!==X_zf.k){X_zf.k=k;if(sh)X_zf.v++}k=X_pk2();if(k!==X_zp.k){X_zp.k=k;if(sh)X_zp.v++}}
+function X_zPack(){if(!X_sh())return null;var z={f:[X_zf.v,fireOn?1:0,Math.round(fireInt*1000)/1000,Math.round(fireLeft)],p:[X_zp.v,pfAct?1:0,pwrOn?1:0]};
+ if(X_gst)z.g=X_fed;else z.c=X_crew.map(function(c){return[Math.round(c.v*1000)/1000,c.dead?1:0]});return z}
+function X_applyF(a){fireInt=a[2];
+ if(a[1]){if(!fireOn){fireOn=true;fBt=0;fireLeft=a[3];toast('🔥 حريق بالمحرّك اليمين!',3500)}else gasT=.8}
+ else if(fireOn){fireOn=false;if(fireG)fireG.visible=false;fireNext=80+Math.random()*100;gasT=.8;if(pfBox&&!pfAct)pfBox.style.display='none';toast('صديقك طفّى الحريق 🧯✅',3000)}}
+function X_applyP(b){var on=!!b[2];if(pwrOn!==on)setPwr(on);
+ if(b[1]&&!on){if(!pfAct){pfAct=true;X_pfAge=0;pfBt=0;pfSt=0;st.ap=false;$('ap').style.background='';$('ap').style.color='';toast('⚠️ انطفت الكهرباء! الطيارة عم تنزل!',3500)}}
+ else if(pfAct){pfStop();if(on)toast('صديقك صلّح الكهرباء ⚡✅',3000)}}
+function X_zRecv(z){if(!X_sh())return;var now=performance.now(),a=z.f,b=z.p;
+ if(a&&(a[0]>X_zf.v||(X_gst&&a[0]===X_zf.v&&(a[1]!==(fireOn?1:0)||Math.abs(a[2]-fireInt)>.01)))){X_zf.v=a[0];X_applyF(a);X_zf.k=X_fk()}
+ if(b&&(b[0]>X_zp.v||(X_gst&&b[0]===X_zp.v&&(b[1]!==(pfAct?1:0)||b[2]!==(pwrOn?1:0))))){X_zp.v=b[0];X_applyP(b);X_zp.k=X_pk2()}
+ if(z.c&&X_gst)z.c.forEach(function(q,i){var c=X_crew[i];if(!c)return;
+  if(q[1]){if(!c.dead){c.dead=true;c.v=0;c.g.rotation.z=-1.35;c.g.position.y=-.35;toast('💀 '+c.n+' مات من الخوف!',3500)}}
+  else if(!c.dead&&now-(X_fedAt[i]||0)>700)c.v=q[0]});
+ if(z.g&&!X_gst)z.g.forEach(function(t,i){var c=X_crew[i];if(t<(X_fedSeen[i]||0))X_fedSeen[i]=t;var d=t-(X_fedSeen[i]||0);
+  if(d>0){X_fedSeen[i]=t;if(c&&!c.dead){c.v=Math.min(1,c.v+d);toast('صديقك أطعم '+c.n+' 🍔',2200)}}})}
+var _xg=X_give;X_give=function(c){var it=X_IT[X_carry],i=X_crew.indexOf(c);if(it&&i>=0&&X_gst&&X_sh()){X_fed[i]+=it.v;X_fedAt[i]=performance.now()}return _xg(c)};
+var _pwrE=pwrEvent;pwrEvent=function(dt){if(X_gst&&X_sh()){fireNext=Math.max(fireNext,60);pfNext=Math.max(pfNext,60)}var r=_pwrE(dt);try{X_zTick()}catch(e){}return r};
 
 requestAnimationFrame(loop);
 })();
