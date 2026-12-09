@@ -112,8 +112,14 @@ var state='menu',keys={};
 var sc=new T.Scene();sc.background=new T.Color(0x1a3158);sc.fog=new T.Fog(0x1a3158,800,9000);
 var cam=new T.PerspectiveCamera(65,1,.8,30000);
 sc.add(new T.HemisphereLight(0x5a6f9a,0x121c18,.5));var sun=new T.DirectionalLight(0x8fa6d8,.22);sun.position.set(2,3,1);sc.add(sun);
-var PKS=[[-4000,-2500,520,1150],[3500,-7000,640,1450],[-9500,-4500,600,1250],[6500,5000,700,1350],[-2500,-12500,580,1050],[13000,-5000,520,1550]];
-function MT(x,z){var h=0;for(var i=0;i<PKS.length;i++){var q=PKS[i],dx=x-q[0],dz=z-q[1];h+=q[3]*Math.exp(-(dx*dx+dz*dz)/(2*q[2]*q[2]))}return h}
+var PKS=(function(){var r=[],sd=20261209,rnd=function(){sd=(sd*1664525+1013904223)%4294967296;return sd/4294967296},
+ seas=[[-6500,-6500,1500,-40],[14000,-2000,1600,-40],[-7000,7000,1700,-40],[3000,12500,1800,-40],[-14000,13000,2000,-40],[-1000,-15500,1600,-40]],
+ AP=[[0,-600],[9000,-15000],[-13000,-9000],[12000,10000]],n=0,tr=0;
+ while(n<80&&tr<6000){tr++;var x=(rnd()-.5)*32000,z=(rnd()-.5)*32000,ok=true,i;
+  for(i=0;i<AP.length;i++)if(Math.hypot(x-AP[i][0],z-AP[i][1])<3000)ok=false;
+  for(i=0;i<seas.length;i++)if(Math.hypot(x-seas[i][0],z-seas[i][1])<seas[i][2]*2.6)ok=false;
+  if(!ok)continue;r.push([x,z,300+rnd()*450,60+rnd()*200]);n++}
+ return r.concat(seas)})(); function MT(x,z){var h=0;for(var i=0;i<PKS.length;i++){var q=PKS[i],dx=x-q[0],dz=z-q[1];h+=q[3]*Math.exp(-(dx*dx+dz*dz)/(2*q[2]*q[2]))}return h}
 function HN(x,z){var l=Math.sin(x*.0009+1)*Math.cos(z*.0011);return 8+Math.sin(x*.003+z*.002)*4+Math.sin(z*.007-x*.005)*2.5+Math.sin(x*.0005)*Math.cos(z*.0006)*3-Math.max(0,l-.55)*70+MT(x,z)}
 var APT=[[0,-600,'مطار الياسمين'],[9000,-15000,'مطار الأرز'],[-13000,-9000,'مطار النخيل'],[12000,10000,'مطار الزيتون']],BX=9000,BZ=-15000,dI=1;
 function TH(x,z){var m=1;for(var i=0;i<APT.length;i++){var a=APT[i];m=Math.min(m,Math.max(cl((Math.abs(x-a[0])-720)/300,0,1),cl((Math.abs(z-a[1])-1500)/300,0,1)))}return Math.max(-6,HN(x,z))*m}
@@ -1162,8 +1168,8 @@ function X_siren(){try{var c=pfCtx(),t=c.currentTime,o=c.createOscillator(),g=c.
 var X_LT=sc.children.filter(function(o){return o.isLight}),X_NI=new T.Color(0x0a1228),X_DY=new T.Color(0x78b7f0),X_OR=new T.Color(0xff9a55),X_hc=new T.Color(),X_hn=new T.Color(0x5a6f9a),X_hd=new T.Color(0xcfe2ff);
 function X_mix(a,b){function p(h){return[parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)]}var A=p(a),B=p(b);return'rgb('+A.map(function(v,i){return Math.round(v+(B[i]-v)*X_dl)}).join(',')+')'}
 function X_day(dt){X_ph+=dt/360;var d=cl(.5+.9*Math.sin(X_ph*6.2832),0,1);if(X_dl>.5&&d<=.5&&state!=='menu')toast('🌙 صار الليل');if(X_dl<=.5&&d>.5&&state!=='menu')toast('🌅 طلع الصبح');X_dl=d;SK0.copy(X_NI).lerp(X_DY,d);if(d>.15&&d<.85)SK0.lerp(X_OR,(1-Math.abs(d-.5)*2)*.3);X_LT.forEach(function(l){if(l.isHemisphereLight){l.intensity=.5+d*.7;l.color.copy(X_hn).lerp(X_hd,d)}else if(l.isDirectionalLight){l.intensity=.22+d*.85}})}
-var XK=1.2;sc2.scale.x=XK;var _env=envTick;envTick=function(dt){X_day(dt);_env(dt);var n=(1-X_dl)*.9*(1-stT);if(n>stars.material.opacity){stars.material.opacity=n;stars.visible=true}};
-var _pr=portalRender;portalRender=function(){if(X_nBrk()){cam2.position.x+=(Math.random()-.5)*.03;cam2.position.y+=(Math.random()-.5)*.03}var ox=cam2.position.x;cam2.position.x=ox*XK;try{_pr.apply(this,arguments)}finally{cam2.position.x=ox}};
+var XK=1.7;sc2.scale.x=XK;var _env=envTick;envTick=function(dt){X_day(dt);_env(dt);var n=(1-X_dl)*.9*(1-stT);if(n>stars.material.opacity){stars.material.opacity=n;stars.visible=true}};
+var _pr=portalRender;portalRender=function(){if(X_nBrk()){cam2.position.x+=(Math.random()-.5)*.03;cam2.position.y+=(Math.random()-.5)*.03}var ox=cam2.position.x;cam2.position.x=ox*XK;try{X_fixPpl()}catch(e){}try{_pr.apply(this,arguments)}finally{cam2.position.x=ox}};
 function X_reset(){X_crew.forEach(function(c){c.v=.75+Math.random()*.2;c.dead=false;c.cd=0;c.g.rotation.z=0;c.g.position.y=0;c.dk=-9;X_spr(c)});X_win.forEach(function(w){if(w.br)X_fix(w)});X_carry=null;X_brkT=45+Math.random()*40}
 var _rf=resetFlight;resetFlight=function(){var r=_rf.apply(this,arguments);try{X_reset()}catch(e){}return r};
 function X_tick(){var now=performance.now(),dt=Math.min((now-X_last)/1000||0,.05);X_last=now;var live=state==='fly'||state==='cabin';try{X_mpTick(dt,now,live)}catch(e){}
@@ -1345,6 +1351,11 @@ function X_mgTick(dt,now){if(X_mg.on){var c=X_mg.c;if(!c||c.dead||state!=='cabin
  if(state!=='cabin'||onWing||inPwr||busy||now<X_mgNext||X_shop.style.display==='block')return;
  for(var i=0;i<X_crew.length;i++){var c2=X_crew[i];if(c2.dead||c2.v>=.25)continue;if(Math.hypot(cp.x-c2.x,cp.z-c2.z)<1.4){X_mgOpen(c2);return}}}
 var _loopM=loop;loop=function(ts){try{X_mgTick(Math.min(.05,(performance.now()-(X_mgL||performance.now()))/1000||0),performance.now());X_mgL=performance.now()}catch(e){}try{if(state!=='cabin'||busRide||busy)AVui.style.display='none'}catch(e){}_loopM(ts)};var X_mgL=0;
+
+/* ===== MOD: people keep normal proportions inside the widened cabin ===== */
+var X_zv=new T.Vector3(),X_mA=new T.Matrix4(),X_mB=new T.Matrix4();
+function X_fixOne(g){if(!g)return;if(g.parent===sc2){g.matrixAutoUpdate=false;X_mA.compose(X_zv,g.quaternion,g.scale);X_mB.makeScale(1/XK,1,1).multiply(X_mA);X_mB.setPosition(g.position);g.matrix.copy(X_mB);g.matrixWorldNeedsUpdate=true}else if(!g.matrixAutoUpdate){g.matrixAutoUpdate=true}}
+function X_fixPpl(){X_crew.forEach(function(c){X_fixOne(c.g)});X_fixOne(avM&&avM.g);X_fixOne(FR&&FR.R&&FR.R.g)}
 
 requestAnimationFrame(loop);
 })();
