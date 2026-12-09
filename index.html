@@ -1298,9 +1298,10 @@ function AVpre(){var now=performance.now(),dt=Math.min((now-_avT)/1000,.05)||.01
  _tr+=(tr/dt-_tr)*Math.min(1,dt*8);d=cp.yaw-avM.by;d=Math.atan2(Math.sin(d),Math.cos(d));
  var g=avM.g;g.position.set(cx,fy+AV.jy,cz);g.rotation.y=avM.by;g.visible=!!AV.tp;
  pose(avM,{sp:_sp,air:AV.jy>.04?Math.min(1,AV.jy/.4):0,sit:AV.sitA,lookP:cp.pitch,lookY:d,turn:_tr,t:now/1000},dt);
- C.position.y+=AV.jy-AV.sitA*.55;
- if(AV.tp===1){var cpt=Math.cos(cp.pitch),bk=mo?1.5:2.6;C.position.x+=Math.sin(cp.yaw)*cpt*bk;C.position.z+=Math.cos(cp.yaw)*cpt*bk;C.position.y+=.3-Math.sin(cp.pitch)*bk;if(mo)C.position.x=cl(C.position.x,-1.55,1.55)}
- else if(AV.tp===2){var fb=mo?1.25:1.9;C.position.x-=Math.sin(cp.yaw)*fb;C.position.z-=Math.cos(cp.yaw)*fb;C.position.y+=.05;if(mo)C.position.x=cl(C.position.x,-1.55,1.55);C.rotation.set(0,cp.yaw+Math.PI,0)}
+ C.position.y+=AV.jy-AV.sitA*.55;var y0=C.position.y,x0=C.position.x,z0=C.position.z;
+ if(AV.tp===1){var cpt=Math.cos(cp.pitch),bk=mo?1.5:2.6;C.position.x+=Math.sin(cp.yaw)*cpt*bk;C.position.z+=Math.cos(cp.yaw)*cpt*bk;C.position.y+=.3-Math.sin(cp.pitch)*bk}
+ else if(AV.tp===2){var fb=mo?1.25:1.9;C.position.x-=Math.sin(cp.yaw)*fb;C.position.z-=Math.cos(cp.yaw)*fb;C.position.y+=.05;C.rotation.set(0,cp.yaw+Math.PI,0)}
+ if(mo&&AV.tp){if(cp.x<-1.95){C.position.x=cl(C.position.x,-10.5,-2.05);C.position.z=cl(C.position.z,-3.6,1.6)}else C.position.x=cl(C.position.x,-1.55,1.55);if(Math.hypot(C.position.x-cx,C.position.z-cz)<.8){C.position.set(x0,y0,z0);C.rotation.set(cp.pitch,cp.yaw,0);g.visible=false}}
  AV.net=[r2(cx),r2(fy),r2(cz),r2(avM.by),r2(_sp),r2(AV.jy),r2(AV.sitA),r2(cp.pitch),AV.pre,mo]}
 var PN8=['الراكب سالم','الراكبة نور','الراكب خالد','الراكبة ريم','الراكب فادي','الراكبة هالة','الراكب ماهر','الراكبة دينا'];
 (window.PS8x||[]).forEach(function(p,i){var g=new T.Group();g.position.set(p[0],0,p[1]-.06);sc2.add(g);var cv=document.createElement('canvas');cv.width=256;cv.height=88;var sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(cv),transparent:true}));sp.scale.set(.95,.33,1);sp.position.set(0,-EYE+1.6,0);g.add(sp);var c={n:PN8[i%8],x:p[0],z:p[1]-.06,v:.6+Math.random()*.3,dead:false,cd:0,g:g,cx:cv.getContext('2d'),tx:sp.material.map,dk:-9,p:1};X_crew.push(c);X_spr(c)});
