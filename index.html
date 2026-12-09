@@ -1144,7 +1144,7 @@ $('act').addEventListener('pointerdown',function(){if(curAct&&curAct.hold){xHold
 ['pointerup','pointercancel','pointerleave'].forEach(function(ev){$('act').addEventListener(ev,function(){xHold.t=0})});
 $('act').onclick=function(){if(curAct&&curAct.hold){if(xHold.ptr){xHold.ptr=false;return}curAct.f();return}doAct()};
 function X_pc(k){return(xHold.t&&xHold.k===k)?' '+Math.min(100,Math.round((performance.now()-xHold.t)/(xHold.hd*10)))+'٪':''}
-function X_talk(c){c.v=Math.max(.02,c.v-.1);c.cd=performance.now()+6000;toast(c.n+': '+X_pk(c.v<.35?X_BAD:X_OK),2800)}
+function X_talk(c){c.v=Math.min(1,c.v+.12);c.cd=performance.now()+6000;toast(c.n+': '+X_pk(c.v<.35?X_BAD:X_OK),2800)}
 function X_give(c){var it=X_IT[X_carry];c.v=Math.min(1,c.v+it.v);toast(c.n+': '+it.s,2800);X_carry=null}
 function X_near(){if(state!=='cabin'||onWing||inPwr||busy)return null;var now=performance.now(),i,bd=9,best=null;
  for(i=0;i<X_win.length;i++){var w=X_win[i];if(w.br&&Math.abs(cp.z-w.z)<1.1){if(toolSt<1)return{t:'💥 شباك مكسور! لازم المفتاح 🔧',f:function(){toast('جيب المفتاح (رينش) من ركن الأدوات 🔧')}};return{t:'🔧 صلّح الشباك (اضغط مطوّل)'+X_pc('w'+i),k:'w'+i,hold:1,hd:1.6,f:(function(w){return function(){X_fix(w)}})(w)}}}
